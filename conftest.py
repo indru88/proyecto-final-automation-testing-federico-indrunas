@@ -46,6 +46,9 @@ def base_url():
 @pytest.fixture
 def driver(request):
     options = webdriver.ChromeOptions()
+    chrome_binary = os.getenv("CHROME_BINARY")
+    if chrome_binary:
+        options.binary_location = chrome_binary
     options.add_argument("--window-size=1440,1000")
     options.add_experimental_option("prefs", {
         "credentials_enable_service": False,
