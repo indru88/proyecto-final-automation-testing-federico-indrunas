@@ -31,10 +31,22 @@ jobs:
         env:
           CHROME_BINARY: ${{ steps.chrome.outputs.chrome-path }}
           SE_CHROMEDRIVER: ${{ steps.chrome.outputs.chromedriver-path }}
-        run: python -m pytest --headless --html=reports/report.html --self-contained-html
+        shell: bash
+        run: |
+          set +e
+          python -m pytest --headless --html=reports/report.html --self-contained-html --tb=no -rA | tee reports/pytest-summary.txt
+          pytest_status=${PIPESTATUS[0]}
+          {
+            echo '### Resultado de Pytest'
+            echo
+            echo '\`\`\`text'
+            cat reports/pytest-summary.txt
+            echo '\`\`\`'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$pytest_status"
       - name: Publicar evidencia
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: evidencia-qa
           path: |
