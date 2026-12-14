@@ -34,15 +34,28 @@ jobs:
         shell: bash
         run: |
           set +e
-          python -m pytest --headless --html=reports/report.html --self-contained-html --tb=no -rA | tee reports/pytest-summary.txt
+          python -m pytest --headless --html=reports/report.html --self-contained-html --junitxml=reports/junit.xml --tb=no -rA | tee reports/pytest-summary.txt
           pytest_status=${PIPESTATUS[0]}
           {
             echo '### Resultado de Pytest'
             echo
-            echo '\`\`\`text'
+            echo '```text'
             cat reports/pytest-summary.txt
-            echo '\`\`\`'
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PYTHON'
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          report = Path("reports/junit.xml")
+          if report.exists():
+              for case in ElementTree.parse(report).iter("testcase"):
+                  for result in case:
+                      if result.tag in {"failure", "error"}:
+                          message = result.get("message", "").splitlines()[0:1]
+                          detail = (message or [result.tag])[0][:300].replace("%", "%25")
+                          print(f"::error::{case.get('name')} - {detail}")
+          PYTHON
           exit "$pytest_status"
       - name: Publicar evidencia
         if: always()
