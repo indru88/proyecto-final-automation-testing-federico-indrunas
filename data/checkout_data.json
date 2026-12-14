@@ -1,0 +1,4 @@
+[
+  {"id": "fijo", "first_name": "QA", "last_name": "Automation", "postal_code": "1000"},
+  {"id": "faker", "seed": 42, "postal_code": "2000"}
+]
